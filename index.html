@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samuel Alborghetti — 3D Artist & Blender Creator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:          #090C10;
+      --bg-card:     #111520;
+      --bg-card-alt: #0E1118;
+      --cyan:        #00E5FF;
+      --violet:      #BF40FF;
+      --text:        #E8EDF8;
+      --text-muted:  #7A8499;
+      --border:      rgba(255,255,255,0.07);
+      --radius:      12px;
+      --transition:  0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.12;
+    }
+    .bg-glow--cyan   { width: 600px; height: 600px; background: var(--cyan);   top: -150px; left: -150px; }
+    .bg-glow--violet { width: 500px; height: 500px; background: var(--violet); bottom: 10%; right: -100px; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 18px 0;
+      background: rgba(9, 12, 16, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color var(--transition);
+      letter-spacing: 0.03em;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
+      opacity: 0.4;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 60px;
+      align-items: center;
+    }
+    .hero-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 20px;
+      position: relative;
+      padding-left: 28px;
+    }
+    .hero-label::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 18px; height: 1px;
+      background: var(--cyan);
+    }
+    .hero-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+    .hero-name span {
+      display: block;
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--violet) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-bio {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+
+    /* ── SOCIAL ── */
+    .social-links { display: flex; flex-wrap: wrap; gap: 12px; }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .social-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.06);
+      transform: translateY(-2px);
+    }
+    .social-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ── AVATAR ── */
+    .hero-avatar {
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .hero-avatar::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: conic-gradient(var(--cyan), var(--violet), var(--cyan));
+      animation: spin 4s linear infinite;
+      z-index: -1;
+    }
+    .hero-avatar::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--bg);
+      z-index: 0;
+    }
+    .hero-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* ── STATS ── */
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 48px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.03em;
+    }
+    .stat-value span { color: var(--cyan); }
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ── PORTFOLIO ── */
+    .portfolio {
+      padding: 120px 0;
+      position: relative;
+      z-index: 1;
+    }
+    .section-header {
+      margin-bottom: 64px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      max-width: 340px;
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    /* ── GRID ── */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .card--wide { grid-column: span 2; }
+    .card--tall { grid-row: span 2; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      position: relative;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: calc(var(--radius) + 1px);
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--cyan));
+      background-size: 200% 200%;
+      opacity: 0;
+      transition: opacity var(--transition);
+      z-index: 0;
+    }
+    .card > * { position: relative; z-index: 1; }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .card:hover::before {
+      opacity: 1;
+      animation: border-flow 3s linear infinite;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      border-radius: calc(var(--radius) - 1px);
+      background: var(--bg-card);
+      z-index: 0;
+      transition: background var(--transition);
+    }
+    .card:hover::after { background: #0f1520; }
+    @keyframes border-flow {
+      0%   { background-position: 0% 50%;   }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%;   }
+    }
+
+    /* ── CARD MEDIA ── */
+    .card-media {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      overflow: hidden;
+      background: #060810;
+      flex-shrink: 0;
+    }
+    .card-media iframe,
+    .card-media img,
+    .card-media video {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+      object-fit: cover;
+    }
+
+    /* ── VIDEO PLACEHOLDER (quando src non esiste) ── */
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #0d1220, #111828);
+      color: var(--text-muted);
+    }
+    .video-placeholder svg { opacity: 0.4; }
+    .video-placeholder span {
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      opacity: 0.5;
+    }
+
+    /* ── CARD BODY ── */
+    .card-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      position: relative;
+      z-index: 2;
+    }
+    .card-tag {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .card-tag--violet { color: var(--violet); }
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      flex-grow: 1;
+    }
+    .card-tech { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .tech-pill {
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    /* ── ABOUT ── */
+    .about {
+      padding: 120px 0;
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .about-text p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    .skills-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 32px;
+    }
+    .skills-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .skills-list li::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      flex-shrink: 0;
+    }
+    .skill-bars { display: flex; flex-direction: column; gap: 20px; }
+    .skill-bar-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .skill-bar-name { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+    .skill-bar-pct { font-size: 0.8rem; color: var(--text-muted); font-family: 'Space Grotesk', sans-serif; }
+    .skill-bar-track { height: 4px; background: rgba(255,255,255,0.06); border-radius: 100px; overflow: hidden; }
+    .skill-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transform-origin: left;
+      animation: bar-grow 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      transform: scaleX(0);
+    }
+    @keyframes bar-grow { to { transform: scaleX(1); } }
+
+    /* ── CTA ── */
+    .cta {
+      padding: 120px 0;
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .cta-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .cta-title em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cta-sub { font-size: 1rem; color: var(--text-muted); margin-bottom: 48px; }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      border-radius: 100px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #000;
+      transition: transform var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+    }
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(0, 229, 255, 0.25);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+    footer .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-copy { font-size: 0.8rem; color: var(--text-muted); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 0.8rem; color: var(--text-muted); transition: color var(--transition); }
+    .footer-links a:hover { color: var(--cyan); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+      .hero-avatar { width: 160px; height: 160px; order: -1; }
+      .portfolio-grid { grid-template-columns: repeat(2, 1fr); }
+      .card--wide { grid-column: span 2; }
+      .card--tall { grid-row: span 1; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .section-subtitle { text-align: left; }
+    }
+    @media (max-width: 600px) {
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .card--wide { grid-column: span 1; }
+      .nav-links { display: none; }
+      .hero-stats { gap: 24px; flex-wrap: wrap; }
+      .hero-avatar { width: 130px; height: 130px; }
+      .skills-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-glow bg-glow--cyan"   aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--violet" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="container">
+      <span class="nav-logo">MZ1</span>
+      <ul class="nav-links">
+        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contatti</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <span class="hero-label">3D Artist · Blender Creator</span>
+          <h1 class="hero-name">
+            Samuel<br>
+            <span>Alborghetti</span>
+          </h1>
+          <p class="hero-bio">
+            Appassionato di 3D e Blender, creo asset, personaggi e animazioni con cura per i dettagli.
+            Sto costruendo il mio percorso nel mondo del game design e della visualizzazione digitale,
+            un progetto alla volta.
+          </p>
+
+          <div class="social-links">
+            <a class="social-btn" href="https://github.com/samuelalborghetti" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </a>
+            <a class="social-btn" href="mailto:mollicinoz1@gmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              Email
+            </a>
+            <!-- CAMBIA QUI: sostituisci TUOUSERNAME con il tuo slug Superhive quando lo avrai -->
+            <a class="social-btn" href="https://superhivemarket.com/creators/TUOUSERNAME" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.51 13.214c.046-.8.438-1.538 1.02-2.08l6.955-6.404A9.96 9.96 0 0 0 14 2C8.477 2 4 6.477 4 12c0 5.256 4.043 9.556 9.19 9.963L12.51 13.214zm.543 2.33l.646 6.382C18.47 21.15 22 16.992 22 12c0-.38-.021-.756-.062-1.126l-8.885 4.67z"/></svg>
+              Blender Market
+            </a>
+          </div>
+
+          <!-- Stats: oneste per un principiante con potenziale -->
+          <div class="hero-stats">
+            <div class="stat">
+              <div class="stat-value">3<span>+</span></div>
+              <div class="stat-label">Progetti completati</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">2<span>+</span></div>
+              <div class="stat-label">Anni di pratica</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">∞</div>
+              <div class="stat-label">Voglia di imparare</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-avatar">
+          <!-- Foto profilo: assicurati che "File multimediali (1).jpeg" sia nella stessa cartella dell'HTML -->
+          <img src="File multimediali (1).jpeg" alt="Samuel Alborghetti" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section class="portfolio" id="portfolio">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-eyebrow">Lavori selezionati</p>
+          <h2 class="section-title">Portfolio</h2>
+        </div>
+        <p class="section-subtitle">Una selezione dei miei progetti più significativi in Blender.</p>
+      </div>
+
+      <div class="portfolio-grid">
+
+        <!-- CARD 1 — VIDEO locale .mp4 (card larga) -->
+        <div class="card card--wide">
+          <div class="card-media">
+            <!--
+              FIX: i file .mp4 locali si caricano con <video>, NON con <iframe>.
+              Assicurati che "first.mp4" sia nella stessa cartella di questo index.html.
+              Attributi utili:
+                controls    → mostra i controlli play/pausa
+                muted       → parte senza audio (richiesto da browser per autoplay)
+                loop        → ricomincia in loop
+                playsinline → evita il fullscreen forzato su iPhone
+            -->
+            <video
+              src="first.mp4"
+              controls
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              title="Animazione personaggi — lotta tra personaggi">
+              Il tuo browser non supporta il tag video.
+            </video>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Animazione · Character</span>
+            <h3 class="card-title">Fight Scene — Animazione Personaggi da Zero</h3>
+            <p class="card-desc">
+              Modellazione, rigging e animazione di personaggi creati interamente in Blender.
+              Scena di combattimento con render fotorealistico in Cycles X.
+            </p>
+            <div class="card-tech">
+              <span class="tech-pill">Blender 4.x</span>
+              <span class="tech-pill">Cycles X</span>
+              <span class="tech-pill">Rigging</span>
+              <span class="tech-pill">HDRI</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2 — Sword -->
+        <div class="card">
+          <div class="card-media">
+            <!-- Assicurati che "sword.png" sia nella stessa cartella dell'HTML -->
+            <img
+              src="sword.png"
+              alt="Spada 3D low-poly con texture PBR — creata da Samuel Alborghetti"
+              loading="lazy"
+            />
+          </div>
+          <div class="card-body">
+            <span class="card-tag card-tag--violet">Hard-Surface · Weapon</span>
+            <h3 class="card-title">Sword — Asset Game-Ready</h3>
+            <p class="card-desc">
+              Spada low-poly ottimizzata per game engine. UV unwrap manuale,
+              texture PBR con normale map e specular.
+            </p>
+            <div class="card-tech">
+              <span class="tech-pill">Blender</span>
+              <span class="tech-pill">UV Unwrap</span>
+              <span class="tech-pill">PBR</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3 — Ditto -->
+        <div class="card">
+          <div class="card-media">
+            <!-- Assicurati che "ditto.png" sia nella stessa cartella dell'HTML -->
+            <img
+              src="ditto.png"
+              alt="Ditto di Pokémon in 3D con texture e shading in Blender"
+              loading="lazy"
+            />
+          </div>
+          <div class="card-body">
+            <span class="card-tag card-tag--violet">Character · Fan Art</span>
+            <h3 class="card-title">Ditto — Pokémon 3D Fan Art</h3>
+            <p class="card-desc">
+              Riproduzione fedele di Ditto con modellazione organica, shading
+              procedurale e render in Cycles. Studio di forme morbide e materiali traslucidi.
+            </p>
+            <div class="card-tech">
+              <span class="tech-pill">Modelling</span>
+              <span class="tech-pill">Shading</span>
+              <span class="tech-pill">Cycles</span>
+            </div>
+          </div>
+        </div>
+
+        <!--
+          ══════════════════════════════════════════════
+          AGGIUNGI ALTRE CARD QUI
+          Copia uno dei blocchi <div class="card"> e aggiorna
+          src, titolo, descrizione e tech pills.
+          ══════════════════════════════════════════════
+        -->
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text">
+          <p class="section-eyebrow">Chi sono</p>
+          <h2 class="section-title" style="margin-bottom: 28px;">
+            Trasformo idee<br>in mondi 3D.
+          </h2>
+          <p>
+            Sono Samuel Alborghetti, un giovane appassionato di grafica 3D e sviluppo software.
+            Ho iniziato con Blender per curiosità e non ho più smesso: la possibilità di dare
+            vita a oggetti, personaggi e ambienti partendo da zero è quello che mi ha conquistato.
+          </p>
+          <p>
+            Mi interessa il punto di incontro tra arte e tecnica: non mi basta che un modello
+            sia bello, voglio che sia anche pulito, ottimizzato e pronto all'uso in un progetto reale.
+          </p>
+          <p>
+            Sto crescendo rapidamente, progetto dopo progetto. Candidarmi come Creator su Superhive
+            è il modo in cui voglio trasformare questa passione in qualcosa di concreto.
+          </p>
+
+          <ul class="skills-list">
+            <li>Modellazione organica</li>
+            <li>Hard-Surface</li>
+            <li>UV Unwrap & Baking</li>
+            <li>Shader & Materiali</li>
+            <li>Lighting & HDRI</li>
+            <li>Rigging base</li>
+            <li>Animazione</li>
+            <li>Informatica & Coding</li>
+          </ul>
+        </div>
+
+        <div class="skill-bars">
+          <h3 style="font-family:'Space Grotesk',sans-serif; font-size:1.1rem; color:var(--text); margin-bottom:28px; letter-spacing:-0.02em;">Stack tecnico</h3>
+
+          <!-- CAMBIA le percentuali in base alla tua onesta autovalutazione -->
+          <div class="skill-bar-item">
+            <div class="skill-bar-header">
+              <span class="skill-bar-name">Blender</span>
+              <span class="skill-bar-pct">70%</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" style="width: 70%; animation-delay: 0.1s;"></div>
+            </div>
+          </div>
+
+          <div class="skill-bar-item">
+            <div class="skill-bar-header">
+              <span class="skill-bar-name">Modellazione & UV</span>
+              <span class="skill-bar-pct">65%</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" style="width: 65%; animation-delay: 0.2s;"></div>
+            </div>
+          </div>
+
+          <div class="skill-bar-item">
+            <div class="skill-bar-header">
+              <span class="skill-bar-name">Shading & Materiali</span>
+              <span class="skill-bar-pct">60%</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" style="width: 60%; animation-delay: 0.3s;"></div>
+            </div>
+          </div>
+
+          <div class="skill-bar-item">
+            <div class="skill-bar-header">
+              <span class="skill-bar-name">Animazione & Rigging</span>
+              <span class="skill-bar-pct">45%</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" style="width: 45%; animation-delay: 0.4s;"></div>
+            </div>
+          </div>
+
+          <div class="skill-bar-item">
+            <div class="skill-bar-header">
+              <span class="skill-bar-name">Informatica & Coding</span>
+              <span class="skill-bar-pct">100%</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" style="width: 100%; animation-delay: 0.5s;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="contact">
+    <div class="container">
+      <h2 class="cta-title">Lavoriamo<br><em>insieme.</em></h2>
+      <p class="cta-sub">Hai un progetto, una commissione o vuoi collaborare? Scrivimi.</p>
+      <a class="cta-btn" href="mailto:mollicinoz1@gmail.com">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        Scrivimi ora
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <p class="footer-copy">© 2025 Samuel Alborghetti — Tutti i diritti riservati.</p>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#about">About</a>
+        <a href="mailto:mollicinoz1@gmail.com">Contatti</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Animazione barre al scroll
+    const fills = document.querySelectorAll('.skill-bar-fill');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animationPlayState = 'running';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    fills.forEach(fill => {
+      fill.style.animationPlayState = 'paused';
+      observer.observe(fill);
+    });
+
+    // Scroll-reveal per le card
+    const cards = document.querySelectorAll('.card');
+    const cardObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }, i * 60);
+          cardObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    cards.forEach(card => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(24px)';
+      card.style.transition = 'opacity 0.5s ease, transform 0.5s ease, box-shadow 0.35s cubic-bezier(0.4,0,0.2,1), border-color 0.35s cubic-bezier(0.4,0,0.2,1)';
+      cardObserver.observe(card);
+    });
+
+    // Fallback: se il video non carica, mostra un messaggio visivo
+    const video = document.querySelector('video');
+    if (video) {
+      video.addEventListener('error', () => {
+        const wrapper = video.parentElement;
+        video.remove();
+        wrapper.innerHTML = `
+          <div class="video-placeholder">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span>first.mp4 — metti il file nella stessa cartella dell'HTML</span>
+          </div>`;
+      });
+    }
+  </script>
+</body>
+</html>
